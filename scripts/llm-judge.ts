@@ -8,7 +8,7 @@
  * Only used by replay/eval, never in prod path.
  */
 import { modelTargets, parseModelVar } from "./model-target"
-import { isRateLimited, keysFor } from "./keys"
+import { isModelUnavailable, isRateLimited, keysFor } from "./keys"
 import { withSpan } from "./trace"
 
 export interface JudgeScores {
@@ -107,12 +107,15 @@ export async function llmJudge(
         li = laneKeys.length; // break outer
         break;
       } catch (e) {
-        if (!isRateLimited(e)) throw e;
+        const rate = isRateLimited(e);
+        const unavailable = isModelUnavailable(e);
+        // 模型被废弃/不在套餐里：换 key 没用，只能换下一个模型（同 key）。
+        if (!rate && !unavailable) throw e;
         const hasModelNext = mi + 1 < targets.length;
-        const hasLaneNext = !hasModelNext && li + 1 < laneKeys.length;
+        const hasLaneNext = rate && !hasModelNext && li + 1 < laneKeys.length;
         if (!hasModelNext && !hasLaneNext) throw e;
         if (hasModelNext) {
-          console.log(`llm-judge rate-limited on ${lane.label} (${target.model}), switching to fallback model ${targets[mi + 1].model} on same key`);
+          console.log(`llm-judge ${rate ? "rate-limited" : "model-unavailable"} on ${lane.label} (${target.model}), switching to fallback model ${targets[mi + 1].model} on same key`);
         } else {
           console.log(`llm-judge rate-limited on ${lane.label}, failing over to bulk lane`);
         }

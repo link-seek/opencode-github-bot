@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { isRateLimited, keysFor, laneKeys } from "../scripts/keys"
+import { isModelUnavailable, isRateLimited, keysFor, laneKeys } from "../scripts/keys"
 
 describe("laneKeys", () => {
   test("canonical names by default", () => {
@@ -51,5 +51,21 @@ describe("isRateLimited", () => {
     expect(isRateLimited(new Error("network unreachable"))).toBe(false)
     expect(isRateLimited(null)).toBe(false)
     expect(isRateLimited("")).toBe(false)
+  })
+})
+
+describe("isModelUnavailable", () => {
+  test("410 deprecated model", () => {
+    expect(isModelUnavailable(new Error("Model unavailable: opencode-go/beam-free"))).toBe(true)
+    expect(isModelUnavailable(new Error("probe: 410 {\"error\":\"Model beam-free has been deprecated. Use beam-contributor instead.\"}"))).toBe(true)
+  })
+  test("not-in-plan message without status", () => {
+    expect(isModelUnavailable(new Error("Model openai/gpt-4o-mini isn't included in OpenCode Go."))).toBe(true)
+  })
+  test("rate limit is not model-unavailable", () => {
+    expect(isModelUnavailable(new Error("429 rate limit exceeded"))).toBe(false)
+  })
+  test("unrelated error", () => {
+    expect(isModelUnavailable(new Error("ECONNRESET"))).toBe(false)
   })
 })

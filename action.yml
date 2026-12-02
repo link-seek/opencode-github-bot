@@ -308,8 +308,10 @@ runs:
           PCODE="$(probe_code "$API_BASE" "$API_ID")"
           PROBE_MSG=$(head -c 200 "$PROBE_BODY" 2>/dev/null | tr '\n' ' ' || true)
           echo "probe: http $PCODE body: $PROBE_MSG"
-          if [ "$PCODE" = "429" ] || grep -qiE 'quota (exceeded|exhausted)|rate.?limit|too many requests' "$PROBE_BODY" 2>/dev/null; then
-            echo "probe: primary ${CLI_MODEL} limited (http $PCODE), starting on fallback ${CLI_FALLBACK}"
+          # 只有 200 才算 primary 可用：410（模型废弃）/404/403/5xx/000（连不上）都先走 fallback。
+          # 之前只认 429，导致 410 被打印成 "ok (http 410)"，进 opencode run 才失败。
+          if [ "$PCODE" != "200" ] || grep -qiE 'quota (exceeded|exhausted)|rate.?limit|too many requests' "$PROBE_BODY" 2>/dev/null; then
+            echo "probe: primary ${CLI_MODEL} unusable (http $PCODE), starting on fallback ${CLI_FALLBACK}"
             FIRST="$CLI_FALLBACK"; SECOND="$CLI_MODEL"
           else
             echo "probe: primary ${CLI_MODEL} ok (http $PCODE), starting on primary"
@@ -319,7 +321,7 @@ runs:
         run_agent "$FIRST" || TASK_EXIT=$?
         # Failure fallback (#121 retained): FIRST failed with 429 evidence ->
         # try SECOND once, same key, no lane switch.
-        if [ "$TASK_EXIT" -ne 0 ] && [ -n "$SECOND" ] && [ "$SECOND" != "$FIRST" ] && grep -qiE '429|rate.?limit|quota (exceeded|exhausted)|too many requests' /tmp/opencode-run.log 2>/dev/null; then
+        if [ "$TASK_EXIT" -ne 0 ] && [ -n "$SECOND" ] && [ "$SECOND" != "$FIRST" ] && grep -qiE '429|rate.?limit|quota (exceeded|exhausted)|too many requests|model unavailable|has been deprecated|isn.t included in opencode go|no such model|model not found' /tmp/opencode-run.log 2>/dev/null; then
           echo "opencode ${FIRST} rate-limited (exit ${TASK_EXIT}), switching to ${SECOND} on same key"
           TASK_EXIT=0
           run_agent "$SECOND" || TASK_EXIT=$?
