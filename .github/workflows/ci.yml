@@ -51,7 +51,7 @@ jobs:
           TASK_EXIT=0
           opencode run --agent github-bot --model "$CLI_MODEL" "What is 2+2? Reply with just the number." | tee /tmp/smoke.log || TASK_EXIT=$?
           # Lane-internal model fallback: primary 429/quota -> backup model, same key.
-          if [ "$TASK_EXIT" -ne 0 ] && [ -n "$CLI_FALLBACK" ] && grep -qiE '429|rate.?limit|quota (exceeded|exhausted)|too many requests' /tmp/smoke.log 2>/dev/null; then
+          if [ "$TASK_EXIT" -ne 0 ] && [ -n "$CLI_FALLBACK" ] && grep -qiE '429|rate.?limit|quota (exceeded|exhausted)|too many requests|model unavailable|has been deprecated|isn.t included in opencode go|no such model|model not found' /tmp/smoke.log 2>/dev/null; then
             echo "smoke primary model ${CLI_MODEL} rate-limited, switching to fallback model ${CLI_FALLBACK} on same key"
             TASK_EXIT=0
             opencode run --agent github-bot --model "$CLI_FALLBACK" "What is 2+2? Reply with just the number." | tee /tmp/smoke.log || TASK_EXIT=$?

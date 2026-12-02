@@ -56,6 +56,14 @@ export function keysFor(env: NodeJS.ProcessEnv, task: TaskKind): KeyPlan {
   return { primary: fast, fallback: "" }
 }
 
+/** True when the *model* itself is unusable (deprecated / not in plan / unknown).
+ *  Different from a rate limit: switching keys won't help, only switching model. */
+export function isModelUnavailable(err: unknown): boolean {
+  const msg = String((err as Error)?.message ?? err ?? "")
+  if (/(?:^|\s)410(?:\s|:|$)/.test(msg)) return true
+  return /model unavailable|has been deprecated|isn.t included in opencode go|no such model|model not found|unknown model/i.test(msg)
+}
+
 /** True when an error looks like a rate limit (status 429 or message match). */
 export function isRateLimited(err: unknown): boolean {
   const msg = String((err as Error)?.message ?? err ?? "")
