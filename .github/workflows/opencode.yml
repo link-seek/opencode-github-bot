@@ -45,7 +45,6 @@ jobs:
           JEV_MODEL: ${{ vars.JEV_MODEL }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
           llm-api-key: ${{ secrets.OPENCODE_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: intake
@@ -83,7 +82,6 @@ jobs:
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
           package-source: repo
           package-version: latest
           llm-api-key: ${{ secrets.COROUTER_API_KEY }}
@@ -101,7 +99,6 @@ jobs:
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
           package-source: repo
           package-version: latest
           llm-api-key: ${{ secrets.COROUTER_API_KEY }}
@@ -116,7 +113,6 @@ jobs:
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
           llm-api-key: ${{ secrets.COROUTER_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: split-plan
@@ -131,7 +127,6 @@ jobs:
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
           llm-api-key: ${{ secrets.COROUTER_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: split-apply

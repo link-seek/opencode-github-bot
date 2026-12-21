@@ -29,7 +29,6 @@ jobs:
         uses: ./
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
           package-source: repo
           package-version: latest
           llm-api-key: ${{ secrets.COROUTER_API_KEY }}

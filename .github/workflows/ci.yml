@@ -25,7 +25,6 @@ jobs:
       - name: Configure custom LLM provider
         env:
           MODEL: ${{ vars.OPENCODE_MODEL }}
-          LLM_BASE_URL: ${{ vars.OPENCODE_BASE_URL }}
         run: python3 scripts/configure-llm-provider.py
 
       - name: Smoke test — agent loads and responds

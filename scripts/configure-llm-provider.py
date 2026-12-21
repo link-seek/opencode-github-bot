@@ -27,10 +27,7 @@ def api_id(obj, key, cli):
 
 def main() -> int:
     raw = (os.environ.get("MODEL") or "").strip()
-    base = (os.environ.get("LLM_BASE_URL") or "").strip()
-    if not base:
-        print("llm-base-url empty: no provider to register", file=sys.stderr)
-        return 0
+    fallback_base = (os.environ.get("LLM_BASE_URL") or "").strip()
     if not raw:
         print("MODEL empty: refusing to guess provider", file=sys.stderr)
         return 1
@@ -48,22 +45,27 @@ def main() -> int:
             return 1
         cli = (obj.get("cli") or "").strip()
         if cli:
-            targets.append((cli, api_id(obj, "apiId", cli), (obj.get("apiBase") or "").strip() or base))
+            targets.append((cli, api_id(obj, "apiId", cli), (obj.get("apiBase") or "").strip()))
         fcli = (obj.get("fallback_cli") or "").strip()
         if fcli:
             targets.append((fcli, api_id(obj, "fallbackApiId", fcli),
-                            (obj.get("fallback_apiBase") or "").strip() or base))
+                            (obj.get("fallback_apiBase") or "").strip()))
     else:
-        cli = raw.split()[0] if raw.split() else ""
+        parts = raw.split()
+        cli = parts[0] if parts else ""
         if cli:
-            targets.append((cli, api_id({}, "", cli), base))
+            targets.append((cli, api_id({}, "", cli), parts[1] if len(parts) > 1 else ""))
 
     if not targets:
         print(f"cannot derive provider/model from MODEL: {raw}", file=sys.stderr)
         return 1
 
     providers = {}
-    for cli, model, tbase in targets:
+    for cli, model, model_base in targets:
+        tbase = model_base or fallback_base
+        if not tbase:
+            print(f"no base URL for {cli} (apiBase or llm-base-url)", file=sys.stderr)
+            return 1
         if "/" not in cli:
             print(f"model needs provider/id form: {cli}", file=sys.stderr)
             return 1
