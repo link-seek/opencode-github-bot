@@ -78,6 +78,8 @@ def main() -> int:
             "env": ["LLM_API_KEY"],
             "package": "@opencode/ai/providers/openai-compatible",
             "settings": {"baseURL": tbase},
+            # amr-link 的 SSE 偶尔缺 finish_reason；按完成处理，避免整轮 review 红。
+            "compatibility": {"requireFinishReason": False},
             "models": {},
         })
         if entry["settings"]["baseURL"] != tbase:
