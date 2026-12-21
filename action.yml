@@ -268,8 +268,9 @@ runs:
         if os.path.exists(path):
             try:
                 cfg = json.load(open(path))
-            except Exception:
-                cfg = {}
+            except Exception as e:
+                # Never silently wipe an existing config we cannot parse.
+                raise SystemExit(f"refuse to overwrite unparsable {path}: {e}")
         cfg.setdefault("providers", {})[provider] = {
             "name": provider,
             "env": ["LLM_API_KEY"],

@@ -38,6 +38,9 @@ jobs:
       - name: Run intake triage
         uses: ./
         env:
+          # Jev 在 opencode.ai System One，不是 OpenAI chat；必须用 OpenCode key，
+          # 不能用 agent 的 COROUTER key（否则 401，intake 会静默降级）。
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
           JEV_MODEL: ${{ vars.JEV_MODEL }}
         with:
