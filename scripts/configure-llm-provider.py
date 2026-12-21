@@ -99,7 +99,19 @@ def main() -> int:
         if not isinstance(cfg, dict):
             print(f"refuse to overwrite non-object {path}", file=sys.stderr)
             return 1
-    cfg.setdefault("providers", {}).update(providers)
+    disk_providers = cfg.setdefault("providers", {})
+    for provider, entry in providers.items():
+        disk = disk_providers.get(provider)
+        if disk:
+            disk_base = ((disk.get("settings") or {}).get("baseURL") or "").strip()
+            if disk_base and disk_base != entry["settings"]["baseURL"]:
+                print(f"on-disk provider {provider} baseURL {disk_base} conflicts with "
+                      f"{entry['settings']['baseURL']}", file=sys.stderr)
+                return 1
+            models = disk.setdefault("models", {})
+            models.update(entry["models"])
+            entry = disk
+        disk_providers[provider] = entry
     with open(path, "w") as f:
         json.dump(cfg, f, indent=2)
     for provider, entry in providers.items():
