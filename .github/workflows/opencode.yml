@@ -46,7 +46,7 @@ jobs:
         with:
           model: ${{ vars.OPENCODE_MODEL }}
           llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
-          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
+          llm-api-key: ${{ secrets.OPENCODE_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: intake
           issue-number: ${{ github.event.issue.number || github.event.inputs.issue-number }}
