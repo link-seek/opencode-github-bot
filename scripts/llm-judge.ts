@@ -62,8 +62,9 @@ export async function llmJudge(
   }));
   const model = targets[0].model;
   const plan = keysFor(env, "short");
-  if (!plan.primary) throw new Error("need LLM_API_KEY or OPENCODE_API_KEY");
-  const key = plan.primary;
+  if (!plan.primary) throw new Error("need LLM_JUDGE_API_KEY, LLM_API_KEY or OPENCODE_API_KEY");
+  // Judge can run on a different gateway than Jev/intake; explicit key wins.
+  const key = (env.LLM_JUDGE_API_KEY || "").trim() || plan.primary;
   // Go subscription endpoints (/inference/go/...) require a session id header.
   // Computed per target: primary and fallback may use different bases.
   const sessionRun = env.GITHUB_RUN_ID ? `gh-${env.GITHUB_RUN_ID}-${env.GITHUB_RUN_ATTEMPT || "0"}` : `local-${Date.now()}`;
