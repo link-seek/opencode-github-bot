@@ -22,12 +22,45 @@ jobs:
       - uses: ./.github/actions/setup-bun
       - name: Install OpenCode v2
         run: curl -fsSL https://opencode.ai/v2/install | bash
+      - name: Configure custom LLM provider
+        env:
+          MODEL: ${{ vars.OPENCODE_MODEL }}
+          LLM_BASE_URL: ${{ vars.OPENCODE_BASE_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          raw = (os.environ.get("MODEL") or "").strip()
+          base = (os.environ.get("LLM_BASE_URL") or "").strip()
+          if not raw or not base: raise SystemExit(0)
+          obj = json.loads(raw) if raw.startswith("{") else {}
+          cli = (obj.get("cli") or (raw.split() or [""])[0]).strip()
+          if "/" not in cli: raise SystemExit(0)
+          provider = cli.split("/", 1)[0]
+          def aid(v):
+              v=(v or "").strip()
+              return v.rsplit("/",1)[-1] if "/" in v else v
+          ids=[]
+          for k in ("cli","fallback_cli"):
+              v=(obj.get(k) or "").strip()
+              if v and aid(v) not in ids: ids.append(aid(v))
+          path=os.path.expanduser("~/.config/opencode/opencode.json")
+          os.makedirs(os.path.dirname(path), exist_ok=True)
+          cfg={}
+          if os.path.exists(path):
+              try: cfg=json.load(open(path))
+              except Exception: cfg={}
+          cfg.setdefault("providers",{})[provider]={
+              "name":provider,"env":["LLM_API_KEY"],
+              "package":"@opencode/ai/providers/openai-compatible",
+              "settings":{"baseURL":base},
+              "models":{i:{} for i in ids}}
+          json.dump(cfg, open(path,"w"), indent=2)
+          PY
+
       - name: Smoke test — agent loads and responds
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_API_KEY_BULK: ${{ secrets.OPENCODE_API_KEY_BULK }}
-          KEY_FAST: ${{ secrets.KEY_FAST }}
-          KEY_BULK: ${{ secrets.KEY_BULK }}
+          OPENCODE_API_KEY: ${{ secrets.COROUTER_API_KEY }}
+          LLM_API_KEY: ${{ secrets.COROUTER_API_KEY }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
           OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
         run: |

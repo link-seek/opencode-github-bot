@@ -38,15 +38,12 @@ jobs:
       - name: Run intake triage
         uses: ./
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_API_KEY_BULK: ${{ secrets.OPENCODE_API_KEY_BULK }}
-          KEY_FAST: ${{ secrets.KEY_FAST }}
-          KEY_BULK: ${{ secrets.KEY_BULK }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
           JEV_MODEL: ${{ vars.JEV_MODEL }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-api-key: ${{ secrets.OPENCODE_API_KEY }}
+          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
+          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: intake
           issue-number: ${{ github.event.issue.number || github.event.inputs.issue-number }}
@@ -80,16 +77,13 @@ jobs:
         if: github.event_name != 'issues' && github.event_name != 'workflow_dispatch' && !contains(github.event.comment.body, 'approve split')
         uses: ./
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_API_KEY_BULK: ${{ secrets.OPENCODE_API_KEY_BULK }}
-          KEY_FAST: ${{ secrets.KEY_FAST }}
-          KEY_BULK: ${{ secrets.KEY_BULK }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
+          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
           package-source: repo
           package-version: latest
-          llm-api-key: ${{ secrets.OPENCODE_API_KEY }}
+          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: review
           pr-number: ${{ github.event.issue.number || github.event.pull_request.number }}
@@ -101,16 +95,13 @@ jobs:
         if: github.event_name == 'issues'
         uses: ./
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_API_KEY_BULK: ${{ secrets.OPENCODE_API_KEY_BULK }}
-          KEY_FAST: ${{ secrets.KEY_FAST }}
-          KEY_BULK: ${{ secrets.KEY_BULK }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
+          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
           package-source: repo
           package-version: latest
-          llm-api-key: ${{ secrets.OPENCODE_API_KEY }}
+          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: fix-issue
           issue-number: ${{ github.event.issue.number }}
@@ -119,14 +110,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && (github.event.inputs.mode == '' || github.event.inputs.mode == 'split-plan')
         uses: ./
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_API_KEY_BULK: ${{ secrets.OPENCODE_API_KEY_BULK }}
-          KEY_FAST: ${{ secrets.KEY_FAST }}
-          KEY_BULK: ${{ secrets.KEY_BULK }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-api-key: ${{ secrets.OPENCODE_API_KEY }}
+          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
+          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: split-plan
           issue-number: ${{ github.event.inputs.issue-number }}
@@ -137,14 +125,11 @@ jobs:
         if: (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment') && contains(github.event.comment.body, 'approve split') && !contains(github.event.comment.body, 'pm-split-plan')
         uses: ./
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_API_KEY_BULK: ${{ secrets.OPENCODE_API_KEY_BULK }}
-          KEY_FAST: ${{ secrets.KEY_FAST }}
-          KEY_BULK: ${{ secrets.KEY_BULK }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-api-key: ${{ secrets.OPENCODE_API_KEY }}
+          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
+          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: split-apply
           issue-number: ${{ github.event.issue.number || github.event.pull_request.number }}

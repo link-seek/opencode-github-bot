@@ -33,6 +33,6 @@ jobs:
           REPLAY_ISSUES: ${{ inputs.issues }}
           JEV_MODEL: ${{ vars.JEV_MODEL }}
           OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          LLM_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.COROUTER_API_KEY }}
+          LLM_API_KEY: ${{ secrets.COROUTER_API_KEY }}
         run: bun scripts/replay.ts

@@ -29,9 +29,10 @@ jobs:
         uses: ./
         with:
           model: ${{ vars.OPENCODE_MODEL }}
+          llm-base-url: ${{ vars.OPENCODE_BASE_URL }}
           package-source: repo
           package-version: latest
-          llm-api-key: ${{ secrets.OPENCODE_API_KEY }}
+          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: review
           pr-number: ${{ github.event.inputs.pr-number || github.event.pull_request.number }}
