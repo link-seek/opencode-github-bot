@@ -236,52 +236,7 @@ runs:
         MODEL: ${{ inputs.model }}
         LLM_BASE_URL: ${{ inputs.llm-base-url }}
       run: |
-        python3 - <<'PY'
-        import json, os
-        raw = (os.environ.get("MODEL") or "").strip()
-        base = (os.environ.get("LLM_BASE_URL") or "").strip()
-        if not raw or not base:
-            raise SystemExit(0)
-        obj = {}
-        if raw.startswith("{"):
-            try: obj = json.loads(raw)
-            except Exception: obj = {}
-        cli = (obj.get("cli") or (raw.split() or [""])[0]).strip()
-        if "/" not in cli:
-            raise SystemExit(0)
-        provider = cli.split("/", 1)[0]
-        def api_id(v: str) -> str:
-            v = (v or "").strip()
-            return v.rsplit("/", 1)[-1] if "/" in v else v
-        ids = []
-        for k in ("cli", "fallback_cli"):
-            v = (obj.get(k) or "").strip()
-            if v:
-                i = api_id(v)
-                if i and i not in ids:
-                    ids.append(i)
-        if not ids:
-            raise SystemExit(0)
-        path = os.path.expanduser("~/.config/opencode/opencode.json")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        cfg = {}
-        if os.path.exists(path):
-            try:
-                cfg = json.load(open(path))
-            except Exception as e:
-                # Never silently wipe an existing config we cannot parse.
-                raise SystemExit(f"refuse to overwrite unparsable {path}: {e}")
-        cfg.setdefault("providers", {})[provider] = {
-            "name": provider,
-            "env": ["LLM_API_KEY"],
-            "package": "@opencode/ai/providers/openai-compatible",
-            "settings": {"baseURL": base},
-            "models": {i: {} for i in ids},
-        }
-        with open(path, "w") as f:
-            json.dump(cfg, f, indent=2)
-        print(f"configured provider {provider}: {', '.join(ids)} @ {base}")
-        PY
+        python3 "${{ steps.pkgsrc.outputs.dir }}/scripts/configure-llm-provider.py"
 
     - name: Run OpenCode v2
       # LLM agent only: deterministic modes (intake/verdict/split-apply) run
