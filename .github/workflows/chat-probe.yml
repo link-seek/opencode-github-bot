@@ -16,7 +16,7 @@ jobs:
       - name: Live chat call (1 question, negligible cost)
         env:
           CHAT_MODEL_INPUT: ${{ inputs.chat-model }}
-          OPENCODE_API_KEY: ${{ secrets.COROUTER_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENDESIGN_KEY }}
         run: |
           set -euo pipefail
           MODEL="${CHAT_MODEL_INPUT:?need chat-model input}"
@@ -47,7 +47,7 @@ jobs:
           MODEL_ID="$(printf '%s' "$PARSED" | sed -n '1p')"
           CHAT_URL="$(printf '%s' "$PARSED" | sed -n '2p')"
           if [ -z "$MODEL_ID" ]; then echo "reject: empty model id: $MODEL" >&2; exit 1; fi
-          : "${OPENCODE_API_KEY:?need secrets.COROUTER_API_KEY}"
+          : "${OPENCODE_API_KEY:?need secrets.OPENDESIGN_KEY}"
           # Go subscription endpoints require a session id header.
           SESSION_HDR=""
           if [[ "$CHAT_URL" == *"/inference/go/"* ]]; then

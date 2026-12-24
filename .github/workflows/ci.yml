@@ -29,8 +29,8 @@ jobs:
 
       - name: Smoke test — agent loads and responds
         env:
-          OPENCODE_API_KEY: ${{ secrets.COROUTER_API_KEY }}
-          LLM_API_KEY: ${{ secrets.COROUTER_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENDESIGN_KEY }}
+          LLM_API_KEY: ${{ secrets.OPENDESIGN_KEY }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
           OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
         run: |
