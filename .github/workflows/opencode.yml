@@ -39,7 +39,7 @@ jobs:
         uses: ./
         env:
           # Jev 在 opencode.ai System One，不是 OpenAI chat；必须用 OpenCode key，
-          # 不能用 agent 的 COROUTER key（否则 401，intake 会静默降级）。
+          # 不能用 agent 的 OPENDESIGN key（否则 401，intake 会静默降级）。
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
           JEV_MODEL: ${{ vars.JEV_MODEL }}
@@ -84,7 +84,7 @@ jobs:
           model: ${{ vars.OPENCODE_MODEL }}
           package-source: repo
           package-version: latest
-          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
+          llm-api-key: ${{ secrets.OPENDESIGN_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: review
           pr-number: ${{ github.event.issue.number || github.event.pull_request.number }}
@@ -101,7 +101,7 @@ jobs:
           model: ${{ vars.OPENCODE_MODEL }}
           package-source: repo
           package-version: latest
-          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
+          llm-api-key: ${{ secrets.OPENDESIGN_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: fix-issue
           issue-number: ${{ github.event.issue.number }}
@@ -113,7 +113,7 @@ jobs:
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
+          llm-api-key: ${{ secrets.OPENDESIGN_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: split-plan
           issue-number: ${{ github.event.inputs.issue-number }}
@@ -127,7 +127,7 @@ jobs:
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
         with:
           model: ${{ vars.OPENCODE_MODEL }}
-          llm-api-key: ${{ secrets.COROUTER_API_KEY }}
+          llm-api-key: ${{ secrets.OPENDESIGN_KEY }}
           github-token: ${{ secrets.AGENT_GITHUB_TOKEN }}
           mode: split-apply
           issue-number: ${{ github.event.issue.number || github.event.pull_request.number }}
