@@ -62,8 +62,12 @@ export async function llmJudge(
   }));
   const model = targets[0].model;
   const plan = keysFor(env, "short");
-  if (!plan.primary) throw new Error("need LLM_API_KEY or OPENCODE_API_KEY");
-  const key = plan.primary;
+  const explicitKey = (env.LLM_JUDGE_API_KEY || "").trim();
+  if (!explicitKey && !plan.primary) throw new Error("need LLM_JUDGE_API_KEY, LLM_API_KEY or OPENCODE_API_KEY");
+  // Judge can run on a different gateway than Jev/intake. When an explicit
+  // judge key is set it is the ONLY key: never fail over to the agent lanes,
+  // which may point at a different provider/gateway.
+  const key = explicitKey || plan.primary;
   // Go subscription endpoints (/inference/go/...) require a session id header.
   // Computed per target: primary and fallback may use different bases.
   const sessionRun = env.GITHUB_RUN_ID ? `gh-${env.GITHUB_RUN_ID}-${env.GITHUB_RUN_ATTEMPT || "0"}` : `local-${Date.now()}`;
@@ -90,8 +94,10 @@ export async function llmJudge(
       }),
     });
   };
-  const laneKeys: Array<{ key: string; label: string }> = [{ key, label: "fast lane" }];
-  if (plan.fallback) laneKeys.push({ key: plan.fallback, label: "bulk lane" });
+  const laneKeys: Array<{ key: string; label: string }> = [
+    { key, label: explicitKey ? "judge key" : "fast lane" },
+  ];
+  if (!explicitKey && plan.fallback) laneKeys.push({ key: plan.fallback, label: "bulk lane" });
   let res: any = null;
   for (let li = 0; li < laneKeys.length; li++) {
     for (let mi = 0; mi < targets.length; mi++) {

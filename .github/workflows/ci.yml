@@ -22,12 +22,15 @@ jobs:
       - uses: ./.github/actions/setup-bun
       - name: Install OpenCode v2
         run: curl -fsSL https://opencode.ai/v2/install | bash
+      - name: Configure custom LLM provider
+        env:
+          MODEL: ${{ vars.OPENCODE_MODEL }}
+        run: python3 scripts/configure-llm-provider.py
+
       - name: Smoke test — agent loads and responds
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_API_KEY_BULK: ${{ secrets.OPENCODE_API_KEY_BULK }}
-          KEY_FAST: ${{ secrets.KEY_FAST }}
-          KEY_BULK: ${{ secrets.KEY_BULK }}
+          OPENCODE_API_KEY: ${{ secrets.COROUTER_API_KEY }}
+          LLM_API_KEY: ${{ secrets.COROUTER_API_KEY }}
           LMNR_PROJECT_API_KEY: ${{ secrets.LMNR_PROJECT_API_KEY }}
           OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
         run: |

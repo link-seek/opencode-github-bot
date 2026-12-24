@@ -225,6 +225,18 @@ runs:
         if ! command -v bun >/dev/null 2>&1; then curl -fsSL "${BUN_INSTALL_URL:-https://bun.sh/install}" | bash; export PATH="$HOME/.bun/bin:$PATH"; fi
         bun "${{ steps.pkgsrc.outputs.dir }}/scripts/split-run.ts"
 
+    - name: Configure custom LLM provider (from model apiBase)
+      # OPENCODE_CONFIG_CONTENT (below) overrides project-level opencode.json,
+      # but NOT the global config. The model variable's apiBase/fallback_apiBase
+      # is registered globally so `opencode run --model <provider>/<id>`
+      # resolves the provider instead of failing with "Model unavailable".
+      shell: bash
+      env:
+        MODEL: ${{ inputs.model }}
+        LLM_BASE_URL: ${{ inputs.llm-base-url }}
+      run: |
+        python3 "${{ steps.pkgsrc.outputs.dir }}/scripts/configure-llm-provider.py"
+
     - name: Run OpenCode v2
       # LLM agent only: deterministic modes (intake/verdict/split-apply) run
       # scripts only. An unguided agent must never freeload on those runs

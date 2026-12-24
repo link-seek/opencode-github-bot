@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       chat-model:
-        description: 'Model variable JSON, e.g. {"cli":"opencode-go/beam-free","apiBase":"https://opencode.ai/inference/go/openai/v1"}'
+        description: 'Model variable JSON, e.g. {"cli":"corouter/deepseek-v4.1-flash-eco","apiBase":"https://amr-link.open-design.ai/v1"}'
         required: false
-        default: '{"cli":"opencode-go/beam-free","apiBase":"https://opencode.ai/inference/go/openai/v1"}'
+        default: '{"cli":"corouter/deepseek-v4.1-flash-eco","apiBase":"https://amr-link.open-design.ai/v1"}'
 
 jobs:
   probe:
@@ -16,10 +16,7 @@ jobs:
       - name: Live chat call (1 question, negligible cost)
         env:
           CHAT_MODEL_INPUT: ${{ inputs.chat-model }}
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_API_KEY_BULK: ${{ secrets.OPENCODE_API_KEY_BULK }}
-          KEY_FAST: ${{ secrets.KEY_FAST }}
-          KEY_BULK: ${{ secrets.KEY_BULK }}
+          OPENCODE_API_KEY: ${{ secrets.COROUTER_API_KEY }}
         run: |
           set -euo pipefail
           MODEL="${CHAT_MODEL_INPUT:?need chat-model input}"
@@ -50,7 +47,7 @@ jobs:
           MODEL_ID="$(printf '%s' "$PARSED" | sed -n '1p')"
           CHAT_URL="$(printf '%s' "$PARSED" | sed -n '2p')"
           if [ -z "$MODEL_ID" ]; then echo "reject: empty model id: $MODEL" >&2; exit 1; fi
-          : "${OPENCODE_API_KEY:?need secrets.OPENCODE_API_KEY}"
+          : "${OPENCODE_API_KEY:?need secrets.COROUTER_API_KEY}"
           # Go subscription endpoints require a session id header.
           SESSION_HDR=""
           if [[ "$CHAT_URL" == *"/inference/go/"* ]]; then
