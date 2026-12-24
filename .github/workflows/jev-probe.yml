@@ -52,11 +52,9 @@ jobs:
           python3 - "$JEV_URL" "$MODEL_ID" <<'EOF' > /tmp/jev-probe.json
           import json, os, sys, urllib.request, urllib.error
           url, model = sys.argv[1], sys.argv[2]
-          fast = os.environ.get("KEY_FAST", "") or os.environ.get("OPENCODE_API_KEY", "")
-          bulk = os.environ.get("KEY_BULK", "") or os.environ.get("OPENCODE_API_KEY_BULK", "")
-          keys = [k for k in [fast, bulk] if k]
-          if not keys:
-            print("missing OPENCODE_API_KEY (fast lane)", file=sys.stderr)
+          key = os.environ.get("OPENCODE_API_KEY", "")
+          if not key:
+            print("missing OPENCODE_API_KEY", file=sys.stderr)
             raise SystemExit(1)
           body = json.dumps({
               "model": model,
@@ -71,22 +69,18 @@ jobs:
                          "Authorization": f"Bearer {key}"}
               req = urllib.request.Request(url, data=body, headers=headers)
               return urllib.request.urlopen(req, timeout=60).read().decode()
-          for i, key in enumerate(keys):
-              try:
-                  print(attempt(key), end="")
-                  break
-              except urllib.error.HTTPError as e:
-                  msg = f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}"
-                  print(f"key[{i}] {msg}", file=sys.stderr)
-                  if e.code != 429 or i == len(keys) - 1:
-                      print(msg, end="")
-                      raise SystemExit(1)
-                  print("rate-limited, failing over to bulk lane", file=sys.stderr)
-              except Exception as e:
-                  msg = f"REQUEST FAILED: {type(e).__name__}: {e}"
-                  print(msg, file=sys.stderr)
-                  print(msg, end="")
-                  raise SystemExit(1)
+          try:
+              print(attempt(key), end="")
+          except urllib.error.HTTPError as e:
+              msg = f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}"
+              print(msg, file=sys.stderr)
+              print(msg, end="")
+              raise SystemExit(1)
+          except Exception as e:
+              msg = f"REQUEST FAILED: {type(e).__name__}: {e}"
+              print(msg, file=sys.stderr)
+              print(msg, end="")
+              raise SystemExit(1)
           EOF
           head -c 1500 /tmp/jev-probe.json; echo
           python3 -c "import json; d=json.load(open('/tmp/jev-probe.json')); a=d.get('answers',{}).get('sky_blue',{}); print('noul=',a.get('noul'),'model=',d.get('model')); assert isinstance(a.get('noul'),(int,float)) and a['noul']>0.5, 'probe failed'"
