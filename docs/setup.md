@@ -18,9 +18,7 @@ npx opencode-github-bot init
 | --- | --- | --- |
 | secret | `AGENT_GITHUB_TOKEN` | 有 `contents:write, pull-requests:write, issues:write` 的 PAT |
 | secret | `OPENCODE_API_KEY` | 模型 key（fast lane） |
-| var | `OPENCODE_MODEL` | 模型变量，JSON 如 `{"cli":"opencode-go/beam-free","apiBase":"..."}`；可选加 `fallback_cli` / `fallback_apiBase` 做同 key 备用模型（无备字段=单模型，老形状照用） |
-
-可选：`OPENCODE_API_KEY_BULK`（长任务专用 key，有就配）。
+| var | `OPENCODE_MODEL` | 模型变量，JSON 如 `{"cli":"corouter/deepseek-v4.1-flash-eco","apiBase":"https://amr-link.open-design.ai/v1"}`（单模型，无 fallback） |
 
 **私仓注意**：org 级 secret 可能下发不到新建私仓（表现为 workflow 里全空）。这时直接在**仓级**建上面 3 个，立刻好。
 
